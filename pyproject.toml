@@ -1,0 +1,10 @@
+[project]
+name = "voiceguard"
+version = "1.0.0"
+description = "Safety audits for AI voice agents collecting loans in India"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q"

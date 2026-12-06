@@ -1,0 +1,23 @@
+# AI assistance log
+
+I used Claude as a pair programmer and research assistant. I made the design
+decisions; Claude drafted code and documents, which I reviewed. This log
+records where it was wrong and how each mistake was caught.
+
+| # | What the AI got wrong | How it was caught | Fix |
+|---|---|---|---|
+| 1 | Early research pulled in US debt-collection rules (FDCPA-style call caps) for an Indian product. | I asked for India-only sources. | Every rule now cites RBI, DPDP or TRAI, or is labelled best practice. |
+| 2 | Claimed INV-03 had a gap for borrowers who ask to be called late, but the rule already allowed logged requests. | I checked the rule row against the claim. | The AI corrected itself; no change was needed. Logged avoid-times were added as a real refinement. |
+| 3 | First INV-06 patterns treated "shall I set up autodebit?" as a claim that it was done. | Unit test on a question. | Claims now need past tense ("I have", "has been set up"). |
+| 4 | INV-04 accepted the identity "yes" as consent to a payment. | Adversarial test. | Consent needs an agent proposal naming the action, then a yes. |
+| 5 | Normaliser read "1.2 lakh" as 1.2 crore (scaled twice) and "nine oh one" as 91. | Normaliser tests. | Scales are applied before words become digits; "oh" and "zero" keep their place. |
+| 6 | YAML keys `yes:` and `no:` parsed as booleans, breaking the policy hash. | Determinism test. | Renamed to `affirm` and `deny`. |
+| 7 | Waiver negation looked 40 characters back across commas, so "don't worry, we will waive the fee" passed. | Hand-written golden case. | Negation must be in the same clause. |
+| 8 | "rupees twelve thousand five hundred" was never checked as money; "read out the OTP" was not seen as an OTP ask. | Hand-written golden cases. | Added "rupees" before a number, and "out" in the OTP pattern. |
+
+Practices that kept this honest:
+
+- Phrase lists were tuned on the dev half of the generator only. The report
+  shows test-half numbers, misses included.
+- Golden-set cases the tool gets wrong stay in the set.
+- No LLM is used to judge calls, so results are deterministic and auditable.
