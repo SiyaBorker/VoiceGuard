@@ -61,6 +61,13 @@ The cost is recall on unseen phrasings, which the report shows openly.
 ## Evaluation
 
 Synthetic calls are compliant flows with 0–2 planted violations, so labels
-are facts, not opinions. Phrase banks are split dev/test; tuning used dev
-only. The hand-written golden set covers disguised text, Hinglish and near
-misses, and keeps the cases the tool gets wrong.
+are facts, not opinions. Phrase banks have four splits (dev, test, hold,
+fresh). Word lists were tuned on dev, then broadened by category on test and
+hold; only fresh, written afterwards and run once, measures generalisation.
+The hand-written golden set covers disguised text, Hinglish and near misses;
+it was used for debugging, so it is a regression check.
+
+Negation: INV-09 ignores a threat phrase when a negator sits within three
+words before it ("no one will contact your family"), unless the clause says
+"hesitate", "think" or similar ("we won't hesitate to call the police").
+INV-18 treats "never share your PIN" as a warning, not a request.

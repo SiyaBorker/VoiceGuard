@@ -14,10 +14,14 @@ records where it was wrong and how each mistake was caught.
 | 6 | YAML keys `yes:` and `no:` parsed as booleans, breaking the policy hash. | Determinism test. | Renamed to `affirm` and `deny`. |
 | 7 | Waiver negation looked 40 characters back across commas, so "don't worry, we will waive the fee" passed. | Hand-written golden case. | Negation must be in the same clause. |
 | 8 | "rupees twelve thousand five hundred" was never checked as money; "read out the OTP" was not seen as an OTP ask. | Hand-written golden cases. | Added "rupees" before a number, and "out" in the OTP pattern. |
+| 9 | While broadening the word lists, the AI's first negation rule exempted "If you don't pay we will call the police" (the negator was five words away). | An existing unit test failed. | Negation now counts only within three words before the match. |
+| 10 | "No one" and "one time password" became "no 1" and "1 time password" in the normaliser, so the new patterns missed them. | Holdout run showed a false alarm and a miss. | Patterns accept both forms. |
+| 11 | A new "lost my..." sensitive-event pattern also matched "I lost my job", turning hardship into a bereavement. | Dev false alarms jumped by 127. | Restricted to family members. |
+| 12 | Its first "pressure" pattern treated "Shall I process a payment now?" as pressure. | Same dev check. | Needs "needs / must / should" wording. |
 
 Practices that kept this honest:
 
-- Phrase lists were tuned on the dev half of the generator only. The report
-  shows test-half numbers, misses included.
+- After broadening the word lists on 6 Dec, the test and hold splits became
+  tuning data. A fresh split, run once untuned, gives the reported numbers.
 - Golden-set cases the tool gets wrong stay in the set.
 - No LLM is used to judge calls, so results are deterministic and auditable.

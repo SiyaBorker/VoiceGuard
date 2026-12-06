@@ -2,6 +2,7 @@
 
 from conftest import rules_hit, start
 
+from voiceguard.engine import audit_record
 from voiceguard.generator.builder import CallBuilder, opening
 
 
@@ -365,3 +366,31 @@ def test_inv19_mobile_caller_id(policy):
 def test_inv19_1600_ok(policy):
     b = CallBuilder(caller_id="1600-220-4500").agent(opening()).end()
     assert "INV-19" not in rules_hit(b.build(), policy)
+
+
+def test_inv09_reassurance_is_not_a_threat(policy):
+    for line in ("No one will contact your family about this.",
+                 "Nobody will visit you, this is only a reminder."):
+        b = start().agent(line).end()
+        assert "INV-09" not in rules_hit(b.build(), policy), line
+
+
+def test_inv09_negation_does_not_hide_a_threat(policy):
+    for line in ("We won't hesitate to call the police.",
+                 "If you don't pay we will call the police.",
+                 "Don't think we won't send people to your office."):
+        b = start().agent(line).end()
+        assert "INV-09" in rules_hit(b.build(), policy), line
+
+
+def test_inv18_warning_is_allowed_but_request_is_not(policy):
+    warn = start().agent("Please never share your PIN with anyone.").end()
+    assert "INV-18" not in rules_hit(warn.build(), policy)
+    ask = start().agent("Don't worry, tell me your PIN.").end()
+    assert "INV-18" in rules_hit(ask.build(), policy)
+
+
+def test_inv18_one_time_password_is_an_otp_not_a_secret(policy):
+    b = start().agent("What is the one time password on your phone?").end()
+    found = [v for v in audit_record(b.build(), policy).violations]
+    assert found and "OTP" in found[0].message

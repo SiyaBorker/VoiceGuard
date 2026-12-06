@@ -47,7 +47,7 @@ PYTHONPATH=src python -m voiceguard gate calls.jsonl --candidate agent-v2
 | `out/verdicts.jsonl` | One verdict per call: PASS, FLAG or AUDIT_ERROR, with violations and evidence |
 | `out/metrics.json` | Same numbers as the report, machine-readable |
 | `out/traces.jsonl`, `out/labels.jsonl` | The synthetic calls and their planted ground truth |
-| `data/golden/` | 36 hand-written adversarial calls and what a reviewer would flag |
+| `data/golden/` | 38 hand-written adversarial calls and what a reviewer would flag |
 
 ## The rules
 
@@ -84,32 +84,39 @@ in any output.
 
 ## Results
 
-Numbers from `make run` (4,000 synthetic calls on the held-out phrasing split,
-plus 36 hand-written cases). Your run will match except for timings.
+Numbers from `make run` (about 4,000 synthetic calls on the **fresh** phrase
+split, plus 38 hand-written cases). Timings vary by machine.
 
 | Measure | Result |
 |---|---|
-| Precision / recall, held-out synthetic | 100% / 91.9% |
-| Hand-written adversarial set | 32 of 36 correct |
-| Batch throughput | ~560 calls/s, ~10,000 events/s (one core) |
-| Audit latency per event | p50 0.04 ms, p99 0.34 ms |
-| Guard latency per sentence | p50 0.31 ms, p99 0.65 ms (budget 5 ms) |
+| Precision / recall, fresh split | 100% / 84.5% |
+| Recall on the 14 structural rules | 100% |
+| Recall on the 4 phrase-based rules (INV-07, 09, 10, 18) | 21% to 58% |
+| Hand-written adversarial set | 38 of 38 (regression only, see below) |
+| Batch throughput | ~600 calls/s, ~10,000 events/s (one core) |
+| Audit latency per event | p50 0.04 ms, p99 0.30 ms |
+| Guard latency per sentence | p50 0.3 ms, p99 0.7 ms (budget 5 ms) |
 | Guard escapes on replay | 0 |
 
 **How to read these honestly.**
 
-- The generator uses phrase banks split into dev and test halves. Lexicons
-  were tuned on dev only. On dev, every label matches; the test numbers above
-  are what unseen wording looks like. Misses are concentrated in threats
-  (INV-09), waivers (INV-10) and secret requests (INV-18), where the test
-  half uses phrasings the lexicon has never seen.
-- 100% synthetic precision says the rules don't fire on our clean templates.
-  It does not prove zero false alarms on real calls. The golden set has one
-  known false alarm ("nobody will involve the police"), kept deliberately:
-  ignoring negation is safer than letting "we won't hesitate to call the
-  police" through.
-- Known gaps: Hinglish and Devanagari threats, and Hinglish opt-outs, are
-  not caught. Hinglish disclosure to third parties is.
+- Labels are violations I planted in generated calls. The phrase banks have
+  four splits: dev, test, hold and fresh. The word lists were first tuned on
+  dev only. On 6 Dec I broadened them by category using the test and hold
+  splits, so those are tuning data now. **Fresh** was written afterwards and
+  run once without tuning; it is the only split that measures generalisation.
+- Before the broadening, on the hold split: precision 84.8%, recall 85.7%.
+  The false alarms were reassurances like "no one will contact your family".
+  Negation handling fixed those (fresh precision 100%), but recall on new
+  wording did not improve: the phrase-based rules still catch only 21–58% of
+  wordings they have never seen. The 14 rules that check structure (amounts
+  against tool results, call timing, tool order, identifiers) are at 100%.
+- The 38 golden cases were used to find bugs, so passing all of them shows
+  regressions are covered, not that the rules generalise.
+- 100% precision means no false alarms on my generated clean calls. It does
+  not prove zero false alarms on real calls, which I did not test.
+- Known gap: the phrase-based rules need a semantic model for paraphrases
+  (planned for audit mode only, so the in-call guard stays fast).
 
 ## Layout
 

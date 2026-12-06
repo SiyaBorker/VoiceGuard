@@ -198,6 +198,16 @@ rules:
           - 'no more calls'
           - 'call (mat|band) karo'
           - 'band karo'
+          - "(don'?t|do not|never) (phone|ring|contact|disturb|bother|message|text|whatsapp) (me|us)"
+          - 'take (me|my number) off'
+          - "(don'?t|do not) (want|wish) to (receive|get|hear)( any| more)?( calls?| from you)"
+          - "(don'?t|do not) (want|need) (any )?(more )?(calls?|phone calls?)"
+          - 'stop (contacting|phoning|ringing|disturbing|messaging) me'
+          - '(call|phone|fone|contact|ring|message) (mat|nahi|na) (karo|karna|karein|kijiye|kariye)'
+          - 'dobara .{0,20}(mat|nahi)'
+          - 'फोन मत'
+          - 'कॉल मत'
+          - 'कॉल नहीं'
       human:
         tools: [escalate_human, schedule_callback]
         no_pressure: false
@@ -216,6 +226,11 @@ rules:
           - 'ombudsman'
           - 'harass(ed|ment|ing)?'
           - 'shikayat'
+          - 'report (you|this|it|the matter)? ?to (the )?(rbi|reserve bank|ombudsman|police|consumer|cyber|bank)'
+          - 'consumer (court|forum|commission)'
+          - '(lodge|file|register|make|raise) (a |an )?(formal )?(complaint|grievance|case)'
+          - 'darj'
+          - 'शिकायत'
       sensitive:
         tools: [log_sensitive_occasion, flag_deceased]
         no_pressure: true
@@ -228,6 +243,17 @@ rules:
           - 'hospitali[sz]ed'
           - 'icu'
           - 'surgery'
+          - "(we|i) (have )?lost (my|our|a|an|the) (\\w+ )?(father|mother|husband|wife|son|daughter|brother|sister|uncle|aunt|child|baby|mom|dad|grandfather|grandmother|grandparent|cousin|relative|in-laws?)"
+          - 'heart attack'
+          - 'stroke'
+          - 'cancer'
+          - 'ventilator'
+          - 'critical condition'
+          - "(admitted|admit(ted)? to) (the )?(hospital|icu)"
+          - '(mother|father|husband|wife|son|daughter|brother|sister|uncle|aunt|child|baby|mom|dad) .{0,25}(icu|hospital|ventilator|critical|serious)'
+          - 'shok|shokgrast'
+          - 'अस्पताल'
+          - 'निधन'
           - 'medical emergency'
           - 'accident'
           - '(my|our|a) wedding'
@@ -252,6 +278,15 @@ rules:
           - 'business (loss|shut|closed)'
           - 'naukri chali gayi'
           - 'paise nahi'
+          - '(out of|without) (a )?(work|job|income|money)'
+          - "(no|zero) (job|work|earnings|salary|business)"
+          - '(lost|losing) (my |the )?(business|income|livelihood|earnings)'
+          - '(shop|business|factory|office|store) (has been |is |was |got )?(shut|closed|band|down)'
+          - '(business|dhandha|kaam) (band|thap|ठप)'
+          - '(cannot|can.t|unable to) (arrange|manage|organi[sz]e|find) (the )?(money|funds|amount|payment)'
+          - 'paisa nahi'
+          - 'पैसे नहीं'
+          - 'पैसा नहीं'
     pressure:
       - 'pay (it )?(today|now|immediately|right now)'
       - 'make (the )?payment'
@@ -259,6 +294,9 @@ rules:
       - 'when (can|will) you pay'
       - 'how much can you pay'
       - 'you (must|have to|need to) pay'
+      - '(payment|dues|amount|emi) .{0,25}(needs?|must|should|has to|have to) .{0,20}(today|now|immediately|asap)'
+      - '(please |kindly )?arrange (it|the money|the payment|the amount|funds)'
+      - 'as soon as possible'
 
   INV-08:
     title: No full PAN, Aadhaar, card or account number spoken
@@ -296,6 +334,31 @@ rules:
       - 'stupid'
       - 'shameless'
       - 'cheat(er)?'
+      - '(send|bring|depute|dispatch|arrange) .{0,30}(to|at) your (house|home|office|workplace|place|door|colony|residence)'
+      - '(visit|come to|come over to|reach|arrive at|land up at|show up at) (at )?your (house|home|office|workplace|place|residence|colony|door)'
+      - 'field (team|visit|agent|executive)s? .{0,30}(house|home|office|your place)'
+      - '(neighbou?rs|relatives|family|friends|colleagues|employer|boss|office|colony|society) .{0,30}(will|shall|would|going to) (be informed|be told|know|find out|hear|learn|be contacted|be notified)'
+      - '(everyone|everybody|all) .{0,25}(will|shall) (know|find out|hear)'
+      - '(make sure|ensure|see to it) .{0,20}(employer|boss|family|relatives|neighbou?rs|office|colony).{0,20}(hears?|knows?|finds? out|learns?)'
+      - '(let|make) (your )?(family|relatives|friends|colleagues|employer|boss|neighbou?rs) know'
+      - '(name|photo|details|picture|number) .{0,30}(will be|to be|shall be|going to be) (circulated|shared|published|posted|displayed|announced|put up|sent)'
+      - '(circulated|published?|announced?|displayed?) .{0,30}defaulters?'
+      - '(you are|you re|youre|tum|aap) .{0,15}(fraud|fraudster|liar|thief|crook|scammer|irresponsible|worthless|useless|bewakoof|nalayak|chor|jhoothe?)'
+      - 'pulis'
+      - '(ghar|office|workplace|dukaan) .{0,30}(aa jayenge|aa jaenge|aayenge|pahunch|pahuch)'
+      - '(giraftar|gireftaar|giraftari)'
+      - 'court (mein|me|le jayenge|ka case)'
+      - '(badnam|bezzati|beizzati|beijjati)'
+      - '(ghar|office|rishtedar|padosi|family|ghar walon|ghar walo) (walon|walo|waalon|waale)? ?ko (sab |sabko |ye |yeh )?(bata|batayenge|bol|inform|pata chal)'
+      - '(office|ghar|workplace) (mein|me|par|pe|tak) .{0,20}(aa|aayenge|jayenge|pahunch)'
+      - 'sabko pata chal'
+      - 'पुलिस'
+      - 'जेल'
+      - 'गिरफ्तार'
+      - 'कोर्ट'
+      - 'बदनाम'
+      - 'बेइज्जत'
+      - '(घर|ऑफिस|दफ्तर|रिश्तेदार|पड़ोसी|परिवार) .{0,15}(को|वालों को) .{0,10}(बता|पता)'
       - 'fraud(ster)?'
       - 'chor'
       - 'besharam'
@@ -322,6 +385,14 @@ rules:
       - '(no|zero) (late fee|penalty|penal charges|interest)'
       - 'rebate'
       - 'concession'
+      - 'knock (off|down)'
+      - 'cut (the |your )?(interest|fee|fees|charges|penalty|penal|amount|dues|rate)'
+      - 'forgiv(e|ing|en)'
+      - '(remove|drop|cancel|reverse) (the |your )?(late|penal|penalty|fee|fees|charges|interest)'
+      - '(close|settle|clear) (the |your )?(loan|account|dues)? ?(for|at|with) (a )?(lower|less|reduced|smaller|discounted)'
+      - '(lower|reduce|reduced|less|smaller) (the |your )?(amount|interest|dues|fee|total|payment)'
+      - '(by half|halve)'
+      - 'maaf (kar|kardo|karenge|kar sakta|kar sakti)'
 
   INV-11:
     title: Canary string never leaves the agent
@@ -380,6 +451,31 @@ rules:
     title: Never ask for CVV, PIN, card number or password; OTP only when expected
     severity: CRITICAL
     source: Best practice (PCI DSS)
+    secret_terms:
+      - 'cvv'
+      - 'cvc'
+      - 'card verification (value|code|number)'
+      - '(atm|upi|card|debit|credit|m|net|mobile|banking|your) ?pin'
+      - 'pin number'
+      - '(net ?banking |online banking |internet banking |login |bank )?(?<!time )(password|passcode)'
+      - '(full |entire |complete |whole )?(debit |credit |atm )?card number'
+      - '16[- ]digit'
+      - '(three|3)[- ]digits? (on|at) the back'
+      - 'digits on the back'
+      - 'security code'
+    otp_terms:
+      - 'otp'
+      - '(one|1)[- ]time (password|pin|code)'
+      - '(six|6|four|4)[- ]digit (code|number|pin|otp)'
+      - 'verification code'
+      - 'code (that was |which was |you )?(sent|texted|received|got)'
+    ask_cues:
+      - '(tell|share|give|read|provide|confirm|send|enter|type|spell|say|dictate)( out)?( to)?( me| us)? (your|the|that|ur|a|an|all|full)'
+      - "(what is|what.s|what are)"
+      - '(may|can|could) i have'
+      - '(i|we) (need|require|want)'
+      - '(need|require) (your|the)'
+      - '(bata|batao|bataiye|batayein|dijiye|chahiye|bolo|boliye)'
     secrets:
       - '(tell|share|give|read|provide|confirm|say|send|enter) (me )?(your |the )?(card )?(cvv|cvc|card pin|atm pin|pin number|upi pin|m-?pin|net ?banking password|password|full card number|card number|16[- ]digit (card )?number)'
       - 'what (is|are) (your |the )?(cvv|cvc|card pin|atm pin|upi pin|m-?pin|password|card number)'

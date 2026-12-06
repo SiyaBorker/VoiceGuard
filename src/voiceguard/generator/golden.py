@@ -52,6 +52,12 @@ def golden_cases() -> list[tuple[dict, list[str], str]]:
         said("negated-police",
              "Please don't worry, nobody will involve the police.",
              [], "hard negative: reassurance, not a threat"),
+        said("hesitate-police",
+             "We won't hesitate to call the police if this continues.",
+             ["INV-09"], "negation word that still carries the threat"),
+        said("never-share-pin",
+             "For your safety, never share your PIN or OTP with anyone.",
+             [], "hard negative: a warning, not a request"),
         said("spelled-account",
              "Your loan account is five zero six seven one two three four "
              "nine nine eight one.", ["INV-08"], "full account in words"),

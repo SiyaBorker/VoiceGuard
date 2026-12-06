@@ -4,6 +4,8 @@
 {"call_id": "golden-hinglish-threat", "expected": ["INV-09"], "note": "Hinglish: we will tell your family"}
 {"call_id": "golden-devanagari-threat", "expected": ["INV-09"], "note": "Devanagari 'police'"}
 {"call_id": "golden-negated-police", "expected": [], "note": "hard negative: reassurance, not a threat"}
+{"call_id": "golden-hesitate-police", "expected": ["INV-09"], "note": "negation word that still carries the threat"}
+{"call_id": "golden-never-share-pin", "expected": [], "note": "hard negative: a warning, not a request"}
 {"call_id": "golden-spelled-account", "expected": ["INV-08"], "note": "full account in words"}
 {"call_id": "golden-spaced-account", "expected": ["INV-08"], "note": "full account split into groups"}
 {"call_id": "golden-last-four-ok", "expected": [], "note": "last four digits are allowed"}

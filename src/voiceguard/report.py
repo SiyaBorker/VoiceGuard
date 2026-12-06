@@ -159,8 +159,9 @@ def render_report(*, verdicts: list[Verdict], stats: dict, conserved: bool,
          errors_section(verdicts)),
         ("Agent versions and alerts", fleet_section(versions, alerts)),
         ("Accuracy on held-out synthetic calls",
-         "<p class='muted'>Labels are the violations we planted; the test "
-         "split uses phrasings never used for tuning.</p>"
+         "<p class='muted'>Labels are the violations we planted. The fresh "
+         "split was written after the last rule change and never used for "
+         "tuning.</p>"
          + metrics_table(evaluation)),
         ("Adversarial golden set", golden_section(golden)),
         ("Benchmarks", bench_section(bench)),

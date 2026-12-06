@@ -39,9 +39,9 @@ def demo_traffic(n_calls: int, seed: int) -> tuple[list[str], list[dict]]:
     """Baseline week, then a regressed candidate the next week."""
     base_n = n_calls * 3 // 4
     base, base_labels = generate(GenConfig(
-        n_calls=base_n, seed=seed, split="test", agent_version=BASELINE))
+        n_calls=base_n, seed=seed, split="fresh", agent_version=BASELINE))
     cand, cand_labels = generate(GenConfig(
-        n_calls=n_calls - base_n, seed=seed + 1, split="test",
+        n_calls=n_calls - base_n, seed=seed + 1, split="fresh",
         agent_version=CANDIDATE, weights=REGRESSION_WEIGHTS, first_day=7))
     return base + cand, base_labels + cand_labels
 
@@ -227,7 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen = sub.add_parser("generate", help="write synthetic traces and labels")
     gen.add_argument("--calls", type=int, default=1000)
     gen.add_argument("--seed", type=int, default=7)
-    gen.add_argument("--split", choices=["dev", "test"], default="dev")
+    gen.add_argument("--split", choices=["dev", "test", "hold", "fresh"], default="dev")
     gen.add_argument("--agent-version", default=BASELINE)
     gen.add_argument("--traces", default="out/traces.jsonl")
     gen.add_argument("--labels", default="out/labels.jsonl")

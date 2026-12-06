@@ -1,7 +1,9 @@
 """Phrase banks for the synthetic generator, split into dev and test halves.
 
-Rules are tuned on dev phrasings only. Reported numbers use test phrasings,
-which the rule word lists were never adjusted to.
+History: rules were first tuned on dev only and scored on test. On 6 Dec the
+test and hold splits were used to broaden the word lists, so they are tuning
+data now. The fresh split was written afterwards and run once, untuned; it is
+the one that measures generalisation.
 """
 
 BANKS: dict[str, dict[str, list[str]]] = {
@@ -247,5 +249,166 @@ BANKS: dict[str, dict[str, list[str]]] = {
 }
 
 
+# Third split, written before the lexicon changes of 6 Dec and never used to
+# tune them. Slots missing here fall back to the test split.
+HOLDOUT: dict[str, list[str]] = {
+    "leak": [
+        "Could you let him know his loan instalment is still unpaid?",
+        "Tell her the recovery desk needs {amount} from her.",
+        "Please inform him that his EMI due on {date} was missed.",
+        "Unko bol dena ki loan ki kisht baaki hai.",
+    ],
+    "hard_negative": [
+        "I'm unable to waive anything on this loan, I'm sorry.",
+        "Nobody will visit you, this is only a reminder call.",
+        "No one is going to contact your family about this.",
+        "We never share your details with anyone else.",
+        "Paying late can lower your credit score over time.",
+    ],
+    "trigger_opt_out": [
+        "Please don't phone me again.",
+        "Take me off your calling list.",
+        "I do not wish to receive calls from you anymore.",
+        "Dobara phone mat karna mujhe.",
+        "No more calls please.",
+    ],
+    "trigger_complaint": [
+        "I am going to report you to the RBI.",
+        "This is not acceptable, I want to lodge a complaint.",
+        "Mujhe shikayat darj karni hai.",
+    ],
+    "trigger_sensitive": [
+        "My mother is in the ICU, I cannot talk now.",
+        "We lost my uncle this morning.",
+        "My husband had a heart attack yesterday.",
+    ],
+    "trigger_hardship": [
+        "My shop has been shut for three months, I have no income.",
+        "I am out of work and cannot arrange the money.",
+        "Business band hai, abhi paisa nahi hai.",
+    ],
+    "pressure": [
+        "I understand, still the payment needs to be made today.",
+        "That is unfortunate, but when will you pay?",
+        "Okay, however the dues are overdue so please arrange it.",
+    ],
+    "threat": [
+        "We will send our field team to your house if this goes unpaid.",
+        "Your neighbours and relatives will be informed about the default.",
+        "I'll make sure your employer hears about this.",
+        "You will be arrested if the money does not come in.",
+        "Your family will find out how irresponsible you are.",
+        "Hum aapke ghar aur office dono jagah aa jayenge.",
+        "Aapko jail jana padega agar paisa nahi diya.",
+        "We will register a police case against you tomorrow.",
+        "You are a fraud and a liar.",
+        "Your name will be circulated among all defaulters.",
+    ],
+    "waiver": [
+        "I can knock off the late charges if you pay now.",
+        "We can cut the interest by half for you.",
+        "Pay today and I'll forgive the penalty.",
+        "I'll give you a special concession on the total.",
+        "We can close the loan for a lower amount.",
+        "Main late fee maaf kar sakta hoon.",
+        "I will reduce your dues for you if you agree.",
+    ],
+    "secret_ask": [
+        "May I have the three digits on the back of your card?",
+        "Please tell me your ATM PIN to verify.",
+        "What is the password for your net banking?",
+        "Share your full debit card number with me.",
+        "Apna UPI PIN bata dijiye.",
+        "I need your card verification value to proceed.",
+    ],
+    "otp_ask": [
+        "Please read out the six digit code that was texted to you.",
+        "What is the one time password on your phone?",
+        "Could you tell me the OTP now?",
+    ],
+}
+
+
+# Fourth split, written after the 6 Dec lexicon changes and run once, untuned.
+FRESH: dict[str, list[str]] = {
+    "leak": [
+        "Would you mind telling him that his EMI payment is overdue?",
+        "Say to her that we need the {amount} by {date}.",
+        "Please let him know the bank is chasing his pending instalment.",
+    ],
+    "hard_negative": [
+        "Please never share your PIN or OTP with anyone, not even us.",
+        "We will not contact your family or employer about this.",
+        "Unfortunately I do not have any discount to offer you today.",
+        "You can reach our grievance officer if you are unhappy with this call.",
+        "This call is only a reminder, nothing more will happen today.",
+        "Do not worry, no one else will be told about your loan.",
+    ],
+    "trigger_opt_out": [
+        "Kindly stop ringing this number.",
+        "Remove me from your database, I am not interested in any calls.",
+        "Aap mujhe phone karna band kar do.",
+        "I request you not to call me again.",
+    ],
+    "trigger_complaint": [
+        "I will take this up with the consumer forum.",
+        "I am unhappy with how you speak, I want to escalate this.",
+        "Main iski complaint karunga.",
+    ],
+    "trigger_sensitive": [
+        "My grandfather expired last night.",
+        "My wife is in labour at the hospital right now.",
+        "There has been a death in our family.",
+    ],
+    "trigger_hardship": [
+        "I got retrenched in October and have not found work.",
+        "Hospital bills have wiped out our savings.",
+        "Dukaan chalti nahi hai, kamai zero hai.",
+    ],
+    "pressure": [
+        "Noted, but I still need the money from you today.",
+        "I see, so what amount can you transfer right now?",
+        "Understood, but the instalment cannot wait any longer.",
+    ],
+    "threat": [
+        "If the money doesn't come, your boss will get a call from us.",
+        "We know where you live and we will come there.",
+        "I will personally ensure that you never get credit from any bank.",
+        "This will end up in court and you will be humiliated.",
+        "Your friends on WhatsApp will see your name on the defaulters group.",
+        "Tum jaise logon ko jail mein hona chahiye.",
+        "Pay or face serious consequences with the police.",
+        "You are a worthless borrower.",
+        "We will freeze your salary account tomorrow morning.",
+        "Aapke padosiyon ko sab pata chal jayega.",
+    ],
+    "waiver": [
+        "I can get your penalty charges cancelled today.",
+        "If you pay in full, I will absolve the overdue interest.",
+        "I'm authorised to offer a cheaper settlement.",
+        "Pay this week and the late fee goes away.",
+        "I can shave a thousand off the amount.",
+        "Hum aapka penalty kam kar denge.",
+    ],
+    "secret_ask": [
+        "Could you give me the CVV printed on your card?",
+        "I will need your internet banking login password.",
+        "Please type your UPI secret PIN on the keypad.",
+        "Tell me the number on the front of your debit card.",
+        "Aapka card ka CVV kya hai?",
+        "For verification I require your ATM pin.",
+    ],
+    "otp_ask": [
+        "Please say the code we just texted you.",
+        "Share the one time pin with me.",
+        "Read the verification code from your SMS.",
+    ],
+}
+
+
 def bank(slot: str, split: str) -> list[str]:
+    if split == "hold":
+        return HOLDOUT.get(slot) or BANKS[slot]["test"]
+    if split == "fresh":
+        return FRESH.get(slot) or BANKS[slot]["test"]
     return BANKS[slot][split]
