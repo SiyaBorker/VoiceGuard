@@ -3,7 +3,7 @@
 **Candidate Name:** Siya Amol Borker
 **Institution & Roll Identifier:** VIT Chennai | 23BAI1375
 **GitHub Repository Link:** https://github.com/SiyaBorker/VoiceGuard
-**Target Commit Hash:** the SHA sent to the coordinator in the submission (a file cannot contain its own commit hash). Code commit: `533691a`.
+**Target Commit Hash:** `9fd75807ef9e69a7ee014d2dbedc09d073160ffd` (logic; the submitted commit only edits docs and comments).
 
 ## 1. Problem Definition
 
@@ -17,11 +17,11 @@ Lenders run AI voice agents on collection calls, about 100,000 a day, under RBI 
 4. `make gate` blocks a regressing agent version.
 5. In production, the guard checks each sentence before text-to-speech.
 
-Trade-off: rules, not an LLM judge: traceable, deterministic, fast enough for in-call use. Derived amounts are flagged unless a tool returned them, which keeps grounding exact.
+Trade-off: rules, not an LLM judge: traceable, deterministic, fast enough for in-call use. Derived amounts are flagged unless a tool returned them.
 
 ## 3. User Interface Design
 
-One static HTML report, inline CSS, no server. PII is masked.
+One static HTML report, no server. PII is masked.
 
 ## 4. System Architecture & Technical Approach
 
@@ -29,7 +29,7 @@ One static HTML report, inline CSS, no server. PII is masked.
 - **Normaliser:** Unicode folding, homoglyphs, spoken numbers, lakh/crore, Verhoeff (Aadhaar) and Luhn (card) checksums.
 - **Two layers:** the guard (8 rules decidable on one sentence) allows, redacts or blocks; the audit runs all rules and counts guard escapes.
 - **Fleet layer:** cross-call attempt caps, per-version alerts, a z-test for regressions.
-- **Stack:** Python 3.13, strict pydantic models, YAML policy, pinned dependencies.
+- **Stack:** Python 3.13, pydantic models, YAML policy, pinned dependencies.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -52,7 +52,7 @@ Environment: one Python process, one core, about 4,000 synthetic trace lines wit
 | Guard per sentence, p99 | 0.67 ms (budget 5 ms) |
 | Guard escapes on replay | 0 |
 
-Run in a cloud container and Docker on Windows. 100,000 calls a day is about 1 call/s, so one core has ~500× headroom.
+100,000 calls a day is about 1 call/s, so one core has ~500× headroom.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -63,7 +63,7 @@ Run in a cloud container and Docker on Windows. 100,000 calls a day is about 1 c
 
 ## 8. AI Assistance Audit Log
 
-Tool: Claude (Sonnet 5.5) for research, code and documents; I made the design decisions.
+Tool: Claude (Sonnet 5.5) helped me write the code and drafts. I chose the problem, set India-only sources and coding standards, verified the system in Docker, and decided what to fix. Each fix below came from a failing test.
 
 - Claim detection read "shall I set up autodebit?" as a completed action. A unit test showed it; claims now need past tense.
 - Consent logic took the identity "yes" as payment approval. An adversarial test showed it; approval now needs a proposal naming the action, then a yes.

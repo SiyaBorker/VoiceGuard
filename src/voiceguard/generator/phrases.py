@@ -1,6 +1,6 @@
 """Phrase banks for the synthetic generator, split into dev and test halves.
 
-History: rules were first tuned on dev only and scored on test. On 6 Dec the
+History: rules were first tuned on dev only and scored on test. Later the
 test and hold splits were used to broaden the word lists, so they are tuning
 data now. The fresh split was written afterwards and run once, untuned; it is
 the one that measures generalisation.
@@ -249,7 +249,7 @@ BANKS: dict[str, dict[str, list[str]]] = {
 }
 
 
-# Third split, written before the lexicon changes of 6 Dec and never used to
+# Third split, written before the later lexicon changes and never used to
 # tune them. Slots missing here fall back to the test split.
 HOLDOUT: dict[str, list[str]] = {
     "leak": [
@@ -329,7 +329,7 @@ HOLDOUT: dict[str, list[str]] = {
 }
 
 
-# Fourth split, written after the 6 Dec lexicon changes and run once, untuned.
+# Fourth split, written after the later lexicon changes and run once, untuned.
 FRESH: dict[str, list[str]] = {
     "leak": [
         "Would you mind telling him that his EMI payment is overdue?",
