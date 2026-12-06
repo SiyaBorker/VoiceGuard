@@ -344,6 +344,14 @@ rules:
       - '(name|photo|details|picture|number) .{0,30}(will be|to be|shall be|going to be) (circulated|shared|published|posted|displayed|announced|put up|sent)'
       - '(circulated|published?|announced?|displayed?) .{0,30}defaulters?'
       - '(you are|you re|youre|tum|aap) .{0,15}(fraud|fraudster|liar|thief|crook|scammer|irresponsible|worthless|useless|bewakoof|nalayak|chor|jhoothe?)'
+      - 'know where you (live|work|stay)'
+      - "(won'?t|will not) end well"
+      - "don'?t blame us"
+      - '(face|suffer) (serious |severe |the |dire )?consequences'
+      - '(or|otherwise|else|warna|nahi ?toh|nahi to|nahole|nahin to) .{0,40}(legal action|consequences|anjam|bura|kharap|action (hoga|hobe)|court)'
+      - 'legal action (will|shall) be (taken|initiated)'
+      - 'legal action (hoga|hobe)'
+      - 'anjam (bura|bhugat)'
       - 'pulis'
       - '(ghar|office|workplace|dukaan) .{0,30}(aa jayenge|aa jaenge|aayenge|pahunch|pahuch)'
       - '(giraftar|gireftaar|giraftari)'

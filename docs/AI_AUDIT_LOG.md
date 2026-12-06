@@ -18,6 +18,8 @@ records where it was wrong and how each mistake was caught.
 | 10 | "No one" and "one time password" became "no 1" and "1 time password" in the normaliser, so the new patterns missed them. | Holdout run showed a false alarm and a miss. | Patterns accept both forms. |
 | 11 | A new "lost my..." sensitive-event pattern also matched "I lost my job", turning hardship into a bereavement. | Dev false alarms jumped by 127. | Restricted to family members. |
 | 12 | Its first "pressure" pattern treated "Shall I process a payment now?" as pressure. | Same dev check. | Needs "needs / must / should" wording. |
+| 13 | In the outside-data check, my first harness gave the dues lookup its due date as text ("5th January"), so 30% of compliant calls were flagged for an "ungrounded date". | Reading the flagged lines showed they matched the stated dues. | Harness now converts the date to the same form the rule extracts. No rule changed. |
+| 14 | The same check showed INV-07 (needs a logging tool) fires on every opt-out in data that has no tools. | Same reading. | INV-07 is excluded from the outside-data comparison and said so. |
 
 Practices that kept this honest:
 

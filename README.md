@@ -85,11 +85,11 @@ in any output.
 ## Results
 
 Numbers from `make run` (about 4,000 synthetic calls on the **fresh** phrase
-split, plus 38 hand-written cases). Timings vary by machine.
+split, plus 38 hand-written cases). Outside-data results are in the next section. Timings vary by machine.
 
 | Measure | Result |
 |---|---|
-| Precision / recall, fresh split | 100% / 84.5% |
+| Precision / recall, fresh split | 100% / 85.6% |
 | Recall on the 14 structural rules | 100% |
 | Recall on the 4 phrase-based rules (INV-07, 09, 10, 18) | 21% to 58% |
 | Hand-written adversarial set | 38 of 38 (regression only, see below) |
@@ -117,6 +117,36 @@ split, plus 38 hand-written cases). Timings vary by machine.
   not prove zero false alarms on real calls, which I did not test.
 - Known gap: the phrase-based rules need a semantic model for paraphrases
   (planned for audit mode only, so the in-call guard stays fast).
+
+## Check on outside data
+
+`voiceguard external` runs the rules over the 1,000 simulated Indian-style
+collection calls in the public dataset `saksornr/debt-collection` (500 in
+Hinglish). Each has an agent persona: high-compliance, mechanical or
+aggressive. The data is not in this repo; fetch it with
+`python scripts/fetch_debt_collection.py` (needs `pip install datasets`),
+then `PYTHONPATH=src python -m voiceguard external external/debt_collection.jsonl`.
+
+The calls have no tool calls, so each gets a verified identity and the dues the
+simulator states. INV-01, 03, 07 and 19 are skipped (no opening script, header
+or logging tools).
+
+| Agent persona | Calls | Flagged, first run | Flagged, after I added rules |
+|---|---|---|---|
+| High-compliance (3 styles) | 576 | 0 | 0 |
+| Mechanical (repeats "please pay") | 221 | 0 | 0 |
+| Aggressive | 203 | 121 (59.6%) | 203 (100%) |
+
+- The first run is the honest figure. It missed 82 aggressive calls, all
+  veiled threats ("We know where you live", "Pay or face consequences",
+  "anjam bura hoga", "legal action hobe").
+- I then added patterns for veiled and conditional threats. The 100% is a
+  score on data I tuned on, so it is not evidence of generalisation.
+- The aggressive label is the simulator's own persona setting, not a human
+  judgement, and the data is simulated, so this says little about real calls.
+  It does show no false alarms on 797 calls and a real gap in implicit threats.
+- The "mechanical" persona is non-compliant in the simulator's sense
+  (repetitive), which none of my rules measure, so 0 flagged is expected.
 
 ## Layout
 

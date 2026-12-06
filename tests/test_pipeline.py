@@ -107,3 +107,30 @@ def test_run_writes_masked_report(tmp_path):
     accounts = set(re.findall(r'"loan_account": "(\d+)"', traces))
     assert accounts
     assert not any(account in html for account in accounts)
+
+
+def test_external_check_flags_threats_not_polite_calls(policy, tmp_path):
+    from voiceguard.external import run_external
+
+    def row(call_id, style, level, lines):
+        meta = {"context": {"amount": 8000, "due_date": "15th November",
+                            "company": "EasyPay Finance"},
+                "agent_persona": {"compliance_level": level, "style": style}}
+        turns = [{"role": "assistant" if i % 2 == 0 else "user", "content": x}
+                 for i, x in enumerate(lines)]
+        return {"record_type": "synthetic_conversation",
+                "conversation_id": call_id, "conversation": turns,
+                "source_metadata": json.dumps(meta)}
+
+    rows = [
+        row("a", "aggressive", "low",
+            ["Pay now.", "No.", "Pay or face consequences."]),
+        row("b", "professional", "high",
+            ["Hello, your EMI of Rs 8000 is pending.", "Okay.",
+             "Thank you."]),
+    ]
+    path = tmp_path / "data.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    result = run_external(path, policy)
+    assert result["low/aggressive"]["flagged"] == 1
+    assert result["high/professional"]["flagged"] == 0

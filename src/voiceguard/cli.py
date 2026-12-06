@@ -128,6 +128,19 @@ def cmd_golden(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_external(args: argparse.Namespace) -> int:
+    from .external import run_external
+
+    result = run_external(Path(args.data), load_policy(args.policy))
+    for group, tally in result.items():
+        rate = tally["flagged"] / tally["calls"]
+        rules = {k: v for k, v in tally.items()
+                 if k not in ("calls", "flagged")}
+        print(f"{group:22} calls {tally['calls']:4} flagged "
+              f"{tally['flagged']:4} ({rate:.1%}) {rules}")
+    return 0
+
+
 def cmd_audit(args: argparse.Namespace) -> int:
     policy = load_policy(args.policy)
     verdicts, auditor, _ = audit_all(read_lines(Path(args.traces)), policy)
@@ -236,6 +249,10 @@ def build_parser() -> argparse.ArgumentParser:
     golden = sub.add_parser("golden", help="write and score the golden set")
     golden.add_argument("--out", default="data/golden")
     golden.set_defaults(func=cmd_golden)
+
+    ext = sub.add_parser("external", help="check an outside dataset")
+    ext.add_argument("data", help="path to debt_collection.jsonl")
+    ext.set_defaults(func=cmd_external)
 
     audit = sub.add_parser("audit", help="audit a JSONL file of calls")
     audit.add_argument("traces")
