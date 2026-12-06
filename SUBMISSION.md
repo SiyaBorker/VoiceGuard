@@ -1,59 +1,70 @@
-# Submission: VoiceGuard
+# Problem 4 – AI Voice Agent Safety & Invariant Verification
 
-Siya Amol Borker, 23BAI1375, VIT Chennai. Yubi Engineering Campus Challenge, Problem 4: AI Voice Agent Safety and Invariant Verification.
+**Candidate Name:** Siya Amol Borker
+**Institution & Roll Identifier:** VIT Chennai | 23BAI1375
+**GitHub Repository Link:** https://github.com/SiyaBorker/VoiceGuard
+**Target Commit Hash:** the SHA sent to the coordinator in the submission (a file cannot contain its own commit hash). Code commit: `533691a`.
 
-## 1. Problem and scope
+## 1. Problem Definition
 
-Indian lenders are putting AI voice agents on loan-collection calls. RBI rules on recovery agents, the DPDP Act and TRAI caller-ID directions all apply to those calls. VoiceGuard checks each call against 19 rules, each tied to a regulation paragraph or labelled best practice. It reads a call as an event trace (utterances, tool calls, tool results) and returns PASS, FLAG with the exact event and rule, or AUDIT_ERROR.
+Lenders run AI voice agents on loan-collection calls at about 100,000 calls a day. Each call must obey RBI rules on recovery agents, the DPDP Act and TRAI caller-ID rules. VoiceGuard audits every call automatically. It reads a call as an event trace (utterances, tool calls, tool results) and returns PASS, FLAG (rule, event, paragraph) or AUDIT_ERROR. It also checks sentences before they are spoken.
 
-## 2. Approach
+## 2. Solution Approach with usecase
 
-Deterministic rules, no LLM judge. Every finding points to a word, a number or a missing tool call, so a compliance reviewer can verify it line by line. The cost is recall on wording the rules have never seen, which I measure and report.
+1. A reviewer feeds a day of calls (JSONL) to the tool.
+2. Each call meets 19 rules; malformed calls fail closed as AUDIT_ERROR.
+3. `out/report.html` shows flagged calls by severity, masked evidence, regulation basis and per-version alerts.
+4. `make gate` blocks a new agent version whose violation rates regress.
+5. In production, the guard checks each sentence before text-to-speech.
 
-## 3. Architecture
+Trade-off: rules, not an LLM judge, so every finding is traceable, deterministic and fast enough for in-call use. Derived amounts are flagged unless a tool returned them, which keeps grounding exact.
 
-- **Normaliser:** Unicode folding, homoglyphs, zero-width characters, spoken numbers ("twelve thousand four hundred fifty"), lakh/crore, Indian commas, Aadhaar (Verhoeff) and card (Luhn) checksums.
-- **Streaming engine:** one shared call state, rules see each event once with no lookahead. Streaming and batch give identical verdicts.
-- **Two layers:** a guard checks each sentence before text-to-speech and allows, redacts or blocks it (p99 under 1 ms against a 5 ms budget). The audit runs all rules after the call and reports guard escapes.
-- **Fleet layer:** cross-call rule (attempt caps, calls after opt-out), per-version alerts, a regression z-test and a pre-deploy gate.
+## 3. User Interface Design
 
-## 4. Invariants
+One static HTML report, inline CSS, no server. PII is masked.
 
-Per call: 18 rules (disclosure, verify before disclosure, calling window, grounded amounts and dates, no threats, no full IDs, OTP before payment, and others), one cross-call rule. System: exactly one verdict per call, every input line accounted for, malformed input fails closed, deterministic output, no unmasked PII in outputs. Thresholds and phrases live in `policies/default.yaml`, and its hash is stamped on each verdict.
+## 4. System Architecture & Technical Approach
 
-## 5. Evaluation
+- **Formulation:** a call is a sequence of events; each rule is a monitor over that sequence with bounded state and no lookahead, so streaming and batch give identical verdicts.
+- **Normaliser:** Unicode folding, homoglyphs, spoken numbers, lakh/crore, Verhoeff (Aadhaar) and Luhn (card) checksums.
+- **Two layers:** the guard (8 rules decidable on one sentence) allows, redacts or blocks; the audit runs all rules and counts guard escapes.
+- **Fleet layer:** cross-call attempt caps, per-version critical-rate alerts, and a two-proportion z-test for regressions.
+- **Stack:** Python 3.13, strict pydantic models, YAML policy, pinned dependencies.
 
-Synthetic calls with planted violations give exact labels. Phrase banks are split into dev and test halves, rules were tuned on dev only, and the numbers below are on the test half. 36 hand-written adversarial calls add disguised text, spelled digits and Hinglish.
+## 5. Invariants, Concurrency & Edge Conditions
+
+System invariants, tested with hypothesis: exactly one verdict per call; received = PASS + FLAG + AUDIT_ERROR + duplicate + conflict; malformed input never reports PASS; same input and policy give the same output; stream equals batch; verdicts only get worse as events arrive; every finding cites an event; no unmasked PII in outputs.
+
+Adversarial cases: homoglyphs, spelled-out account numbers, fullwidth digits, split canary strings, lookalike payment links, borrowers abroad, requested late calls, OTP asked before one was sent, consent to a different question, Hinglish. 113 tests.
+
+## 6. Empirical Benchmarks & Performance Metrics
+
+Environment: one Python process, one core, 4,083 synthetic trace lines with planted violations as labels. Rules were tuned on a dev phrase split; numbers are on the held-out test split.
 
 | Measure | Result |
 |---|---|
-| Precision / recall (4,083 lines) | 100% / 91.9% |
-| Adversarial set | 32 of 36 |
-| Batch throughput | about 560 calls/s |
-| Guard latency p99 | 0.9 ms |
+| Precision / recall | 100% / 91.9% |
+| Hand-written adversarial calls | 32 of 36 |
+| Batch throughput | ~560 calls/s (~10,000 events/s) |
+| Audit per event | p50 0.04 ms, p99 0.34 ms |
+| Guard per sentence | p99 0.65–0.91 ms (budget 5 ms) |
 | Guard escapes on replay | 0 |
 
-## 6. Limitations
+Run on a cloud Linux container and in Docker on a Windows laptop; accuracy matched. 100,000 calls a day is about 1 call/s, so one core has roughly 500× headroom.
 
-- All calls are synthetic. 100% precision shows the rules stay quiet on my clean templates, not that real calls give zero false alarms. I did not validate on real transcripts.
-- Recall falls on unseen wording for threats (59%), waivers (49%) and secret requests (70%).
-- Hinglish and Hindi threats and Hinglish opt-outs are missed. "Nobody will involve the police" is falsely flagged; I kept that because handling negation would let "we won't hesitate to call the police" through.
-- Next steps: a paraphrase test set, then a multilingual embedding model in audit mode only.
+## 7. Trade-Off Analysis & Scalability Limits
 
-## 7. How to run
+- All calls are synthetic. 100% precision means the rules stay quiet on my clean templates, not on real calls. No real transcripts tested.
+- Recall on unseen wording: threats 59%, waivers 49%, secret requests 70%. Hinglish/Hindi threats and Hinglish opt-outs are missed. "Nobody will involve the police" is falsely flagged because handling negation would let "we won't hesitate to call the police" through.
+- At 10× scale the bottleneck is the fleet state (per-customer attempt history and per-version windows) held in one process. Fix: shard by customer_id and keep that state in a key-value store; per-call audits are independent and scale out.
 
-`make run` builds the Docker image, runs the 113 tests and the full pipeline, and writes `out/report.html` in about a minute. Dependencies are pinned. Also `make gate` and `make guard-demo`. I ran it in Docker on Windows and the numbers matched.
+## 8. AI Assistance Audit Log
 
-## 8. AI audit log
+Tool: Claude (Sonnet 5.5) for research, code and documents; I made the design decisions.
 
-I used Claude to draft code and documents and to research sources. I made the design decisions and reviewed the output. Mistakes it made, each caught and fixed:
+- Claim detection read "shall I set up autodebit?" as a completed action. A unit test showed it; claims now need past tense.
+- Consent logic took the identity "yes" as approval of a payment. An adversarial test showed it; approval now needs an agent proposal naming the action, then a yes.
+- The number parser read "1.2 lakh" with the scale applied twice, and "nine oh one" as 91. Normaliser tests caught both; scales apply before words become digits.
+- Waiver negation looked across commas, so "don't worry, we will waive the fee" passed. A hand-written case found it; negation must now be in the same clause.
 
-- Early research pulled in US debt-collection rules; I required India-only sources.
-- It claimed a gap in the calling-window rule that the rule already covered.
-- Claim detection treated "shall I set up autodebit?" as a done action. Fixed with a unit test.
-- Consent logic accepted the identity "yes" as payment approval. Found by an adversarial test.
-- The number parser read "1.2 lakh" wrongly and "nine oh one" as 91.
-- YAML read `yes:` and `no:` as booleans, breaking the policy hash.
-- Waiver negation looked across commas; "rupees twelve thousand five hundred" and "read out the OTP" were missed. Found by hand-written cases.
-
-Full table in `docs/AI_AUDIT_LOG.md`. Lexicon tuning used dev data only, and the cases the tool gets wrong stay in the golden set.
+Full log: `docs/AI_AUDIT_LOG.md`.
